@@ -160,24 +160,20 @@ public class AnalysisService {
             List<MemberResponse> members
     ) {
 
-        List<PairCompatibilityResponse> pairs =
-                new ArrayList<>();
+        List<PairCompatibilityResponse> pairs = new ArrayList<>();
+        int pairId = 1;
 
-        // 두 명씩 조합 생성
         for (int i = 0; i < members.size(); i++) {
-
             for (int j = i + 1; j < members.size(); j++) {
-
-                pairs.add(
-                        new PairCompatibilityResponse(
-                                List.of(
-                                        members.get(i).memberId(),
-                                        members.get(j).memberId()
-                                ),
-                                "서로의 부족한 부분을 채워주는 조합이에요.",
-                                "찰떡 오프 메이트"
-                        )
-                );
+                pairs.add(new PairCompatibilityResponse(
+                        pairId++,
+                        List.of(
+                                members.get(i).memberId(),
+                                members.get(j).memberId()
+                        ),
+                        "서로의 부족한 부분을 채워주는 조합이에요.",
+                        "찰떡 오프 메이트"
+                ));
             }
         }
 
