@@ -1,3 +1,4 @@
+
 package com.offwith.backend.service;
 
 import com.offwith.backend.dto.request.AnalysisRequest;
@@ -48,27 +49,42 @@ public class AnalysisService {
             );
         }
 
-        // 다인원인 경우에만 궁합 결과 생성
-        CompatibilityResponse compatibility = null;
+        // 다인원인 경우에만 전체 궁합 결과 생성
+        OverallCompatibilityResponse overall =
+                isIndividual ? null : createOverall();
 
-        if (!isIndividual) {
-            compatibility = createCompatibility(members);
-        }
+        // 임시 총점
+        int totalScore = isIndividual ? 85 : 88;
 
+        // 임시 총평
+        String summary = isIndividual
+                ? "자신만의 스타일로 적극적으로 덕질을 즐기는 유형이에요."
+                : "서로 다른 덕질 스타일이 긍정적인 시너지를 만들어내요.";
+
+        // 임시 총평 배지
+        String totalBadge = isIndividual
+                ? "덕질 만렙"
+                : "찰떡 궁합";
+
+        // 주의사항
         String caution = isIndividual
                 ? "무리한 오프 일정과 충동적인 소비에 주의하세요."
                 : "굿즈 소비 기준과 오프 일정을 미리 조율하세요.";
 
+        // 꿀팁
         String tip = isIndividual
                 ? "자신의 덕질 페이스를 유지해 보세요."
-                : null;
+                : "오프 일정과 굿즈 구매 계획을 미리 공유해 보세요.";
 
         AnalysisResponse response = new AnalysisResponse(
                 analysisId,
                 analysisType,
                 memberCount,
                 members,
-                compatibility,
+                overall,
+                totalScore,
+                summary,
+                totalBadge,
                 caution,
                 tip
         );
@@ -92,9 +108,7 @@ public class AnalysisService {
         StatsResponse stats =
                 createStats(memberId);
 
-        String dayPillar = isIndividual
-                ? null
-                : (memberId % 2 == 1 ? "甲子" : "乙丑");
+        String dayPillar = memberId % 2 == 1 ? "甲子" : "乙丑";
 
         return new MemberResponse(
                 memberId,
@@ -155,36 +169,9 @@ public class AnalysisService {
         }
     }
 
-    // 5. 다인원 궁합 결과 생성
-    private CompatibilityResponse createCompatibility(
-            List<MemberResponse> members
-    ) {
+    // 5. 임시 전체 궁합 결과 생성
+    private OverallCompatibilityResponse createOverall() {
 
-        List<PairCompatibilityResponse> pairs = new ArrayList<>();
-        int pairId = 1;
-
-        for (int i = 0; i < members.size(); i++) {
-            for (int j = i + 1; j < members.size(); j++) {
-                pairs.add(new PairCompatibilityResponse(
-                        pairId++,
-                        List.of(
-                                members.get(i).memberId(),
-                                members.get(j).memberId()
-                        ),
-                        "서로의 부족한 부분을 채워주는 조합이에요.",
-                        "찰떡 오프 메이트"
-                ));
-            }
-        }
-
-        // 임시 전체 궁합
-        OverallCompatibilityResponse overall =
-                new OverallCompatibilityResponse(
-                        "행동력과 정보력이 조화를 이루는 조합이에요.",
-                        "찰떡 오프 메이트"
-                );
-
-        // 임시 스탯별 궁합 점수
         CompatibilityStatsResponse stats =
                 new CompatibilityStatsResponse(
                         85,
@@ -194,16 +181,10 @@ public class AnalysisService {
                         98
                 );
 
-        // 임시 궁합 총점
-        int totalScore = 88;
-
-        return new CompatibilityResponse(
-                pairs,
-                overall,
-                stats,
-                totalScore,
-                "서로 다른 덕질 스타일이 긍정적인 시너지를 만들어내요.",
-                "찰떡 궁합"
+        return new OverallCompatibilityResponse(
+                "행동력과 정보력이 조화를 이루는 조합이에요.",
+                "찰떡 오프 메이트",
+                stats
         );
     }
 
